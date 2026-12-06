@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700" role="img" aria-labelledby="title desc">
+  <title id="title">Workout imagery concepts</title>
+  <desc id="desc">Two editable workout profile concepts: a compact plan preview and a live session view.</desc>
+  <rect width="1100" height="700" fill="#eef3f2"/>
+  <g font-family="Arial, sans-serif" fill="#183638">
+    <text x="52" y="60" font-size="28" font-weight="bold">Workout imagery concepts</text>
+    <text x="52" y="88" font-size="15">Same 20-minute ERG workout, shown before and during a ride</text>
+    <rect x="52" y="124" width="470" height="510" rx="20" fill="#ffffff"/>
+    <rect x="578" y="124" width="470" height="510" rx="20" fill="#173a3d"/>
+    <text x="78" y="163" font-size="13" font-weight="bold" letter-spacing="2" fill="#547b79">01 / PLAN PREVIEW</text>
+    <text x="78" y="201" font-size="24" font-weight="bold">Short intervals</text>
+    <text x="78" y="228" font-size="15" fill="#547b79">20 min · ERG · 5 blocks</text>
+    <line x1="100" y1="456" x2="474" y2="456" stroke="#9ab4b1" stroke-width="2"/>
+    <text x="80" y="348" font-size="12" fill="#547b79">250 W</text>
+    <text x="80" y="448" font-size="12" fill="#547b79">0</text>
+    <rect x="130" y="396" width="80" height="60" rx="4" fill="#7dc3a0"/>
+    <rect x="210" y="356" width="80" height="100" rx="4" fill="#e78055"/>
+    <rect x="290" y="412" width="32" height="44" rx="4" fill="#72b7b2"/>
+    <rect x="322" y="356" width="80" height="100" rx="4" fill="#e78055"/>
+    <rect x="402" y="404" width="48" height="52" rx="4" fill="#a6baba"/>
+    <text x="130" y="480" font-size="13" fill="#547b79">0</text>
+    <text x="420" y="480" font-size="13" fill="#547b79">20 min</text>
+    <text x="78" y="548" font-size="15" font-weight="bold">Duration sets width</text>
+    <text x="78" y="573" font-size="14" fill="#547b79">Target power sets height; labels remain editable.</text>
+    <text x="604" y="163" font-size="13" font-weight="bold" letter-spacing="2" fill="#99c8ba">02 / LIVE SESSION</text>
+    <text x="604" y="201" font-size="24" font-weight="bold" fill="#ffffff">Short intervals</text>
+    <text x="604" y="228" font-size="15" fill="#b7d5cb">Block 2 of 5 · Effort</text>
+    <text x="604" y="300" font-size="46" font-weight="bold" fill="#ffffff">250 <tspan font-size="20">W target</tspan></text>
+    <text x="604" y="333" font-size="16" fill="#b7d5cb">02:30 left</text>
+    <line x1="624" y1="456" x2="998" y2="456" stroke="#719590" stroke-width="2"/>
+    <rect x="654" y="396" width="80" height="60" rx="4" fill="#708e89"/>
+    <rect x="734" y="356" width="80" height="100" rx="4" fill="#e78055" stroke="#ffffff" stroke-width="3"/>
+    <rect x="814" y="412" width="32" height="44" rx="4" fill="#72b7b2"/>
+    <rect x="846" y="356" width="80" height="100" rx="4" fill="#e78055"/>
+    <rect x="926" y="404" width="48" height="52" rx="4" fill="#a6baba"/>
+    <line x1="774" y1="340" x2="774" y2="469" stroke="#ffffff" stroke-width="3"/>
+    <g transform="translate(774 336)" stroke-linecap="round" stroke-linejoin="round">
+      <g fill="none" stroke="#ffffff" stroke-width="2">
+        <circle cx="-13" cy="-6" r="6"/><circle cx="13" cy="-6" r="6"/>
+        <path d="M-13 -6 L-3 -17 L13 -6 Z"/>
+      </g>
+      <path d="M-6 -23 L2 -14" stroke="#111111" stroke-width="5"/>
+      <path d="M1 -15 L2 -14" stroke="#cf2a30" stroke-width="2"/>
+      <path d="M-4 -22 L5 -29" stroke="#cf2a30" stroke-width="7"/>
+      <path d="M-3 -22 L2 -26" stroke="#225b9d" stroke-width="3"/>
+      <path d="M1 -27 L7 -30" stroke="#ffffff" stroke-width="5"/>
+      <circle cx="9" cy="-34" r="4" fill="#daac89"/>
+    </g>
+    <text x="654" y="490" font-size="13" fill="#b7d5cb">Start</text>
+    <text x="934" y="490" font-size="13" fill="#b7d5cb">Finish</text>
+    <text x="604" y="548" font-size="15" font-weight="bold" fill="#ffffff">A marker shows progress</text>
+    <text x="604" y="573" font-size="14" fill="#b7d5cb">The outline and text identify the current block.</text>
+    <text x="52" y="670" font-size="13" fill="#547b79">Concept only · Example: 5 min at 150 W / 5 at 250 / 2 at 110 / 5 at 250 / 3 at 130</text>
+  </g>
+</svg>

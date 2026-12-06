@@ -84,15 +84,25 @@ public partial class MainActivity
         if (sessionDisplay == null) return;
         var plan = runningWorkout ?? SnapshotWorkout();
         var position = sessionClock.Position;
-        string detail = plan.Blocks.Count == 0 ? "No blocks yet." :
-            sessionClock.IsActive && position.BlockIndex >= 0
-                ? $"Block {position.BlockIndex + 1}/{plan.Blocks.Count}: {plan.Blocks[position.BlockIndex].Name}\n" +
-                  $"Target: {plan.Blocks[position.BlockIndex].TargetWatts} W\n" +
-                  $"Block: {TimeSpan.FromSeconds(position.BlockElapsedSeconds):hh\\:mm\\:ss} / " +
-                  $"{TimeSpan.FromSeconds(plan.Blocks[position.BlockIndex].DurationSeconds):hh\\:mm\\:ss}\n" +
-                  plan.Blocks[position.BlockIndex].Instruction
-                : $"{plan.Blocks.Count} blocks, {TimeSpan.FromSeconds(plan.TotalSeconds):hh\\:mm\\:ss}";
-        sessionDisplay.Text = $"{plan.Name}\n{detail}\n\n{trainerReading}\n{heartReading}";
+        sessionProfile?.SetWorkout(plan, sessionClock.IsActive ? position : null);
+        sessionDisplay.Text = plan.Name;
+        if (sessionClock.IsActive && position.BlockIndex >= 0 && position.BlockIndex < plan.Blocks.Count)
+        {
+            var block = plan.Blocks[position.BlockIndex];
+            sessionDetail.Text = $"Block {position.BlockIndex + 1} of {plan.Blocks.Count} · {block.Name}";
+            sessionTarget.Text = $"{block.TargetWatts} W target";
+            var remaining = TimeSpan.FromSeconds(Math.Max(0, block.DurationSeconds - position.BlockElapsedSeconds));
+            sessionTiming.Text = $"{remaining:hh\\:mm\\:ss} remaining" +
+                (string.IsNullOrWhiteSpace(block.Instruction) ? "" : $"\n{block.Instruction}");
+        }
+        else
+        {
+            sessionDetail.Text = plan.Blocks.Count == 0 ? "No blocks yet." :
+                $"{plan.Blocks.Count} blocks · {TimeSpan.FromSeconds(plan.TotalSeconds):hh\\:mm\\:ss}";
+            sessionTarget.Text = "";
+            sessionTiming.Text = "";
+        }
+        sessionMetrics.Text = trainerReading + "\n" + heartReading;
         startButton.Enabled = !sessionClock.IsActive && !sessionStarting;
         pauseButton.Enabled = sessionClock.IsActive && !sessionStarting && !sessionCommandPending;
         pauseButton.Text = sessionClock.IsRunning ? "Pause" : "Resume";
