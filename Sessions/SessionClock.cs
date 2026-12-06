@@ -8,6 +8,7 @@ public sealed class SessionClock
     private readonly Stopwatch _watch = new();
     private TrainingSession? _session;
     private bool _started;
+    private TimeSpan _skipped;
 
     public bool IsActive => _started;
     public bool IsRunning => _started && _watch.IsRunning;
@@ -17,6 +18,7 @@ public sealed class SessionClock
     {
         if (session.Validate().Count != 0) throw new ArgumentException("Invalid session.", nameof(session));
         _session = session;
+        _skipped = TimeSpan.Zero;
         _watch.Restart();
         _started = true;
     }
@@ -25,7 +27,16 @@ public sealed class SessionClock
     public void Resume() { if (_started) _watch.Start(); }
     public void Stop() { _watch.Reset(); _started = false; _session = null; }
 
-    public SessionPosition Position => Locate(_session, _watch.Elapsed);
+    public SessionPosition Position => Locate(_session, _watch.Elapsed + _skipped);
+
+    public bool NextBlock()
+    {
+        if (!IsRunning || _session == null) return false;
+        var position = Position;
+        if (position.Finished || position.BlockIndex >= _session.Blocks.Count - 1) return false;
+        _skipped += TimeSpan.FromSeconds(_session.Blocks[position.BlockIndex].DurationSeconds - position.BlockElapsedSeconds);
+        return true;
+    }
 
     public static SessionPosition Locate(TrainingSession? session, TimeSpan elapsed)
     {

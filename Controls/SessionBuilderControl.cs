@@ -28,9 +28,10 @@ public sealed class SessionBuilderControl : UserControl
     private readonly Label _status = new() { Left = 10, Top = 940, Width = 1200, Height = 25, AutoEllipsis = true };
     private readonly TextBox _current = new() { Left = 10, Top = 760, Width = 1250, Height = 78, Font = new Font("Segoe UI", 16, FontStyle.Bold), Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White };
     private readonly TextBox _next = new() { Left = 10, Top = 841, Width = 1250, Height = 52, Font = new Font("Segoe UI", 11), Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White };
-    private readonly ProgressBar _overall = new() { Left = 10, Top = 902, Width = 980, Height = 24, Maximum = 1000 };
+    private readonly ProgressBar _overall = new() { Left = 10, Top = 902, Width = 860, Height = 24, Maximum = 1000 };
     private readonly Button _start = new() { Text = "Start session", Left = 1000, Top = 898, Width = 120 };
     private readonly Button _pause = new() { Text = "Pause", Left = 1125, Top = 898, Width = 70, Enabled = false };
+    private readonly Button _nextBlock = new() { Text = "Next block", Left = 885, Top = 898, Width = 105, Enabled = false };
     private readonly Button _stop = new() { Text = "Stop", Left = 1200, Top = 898, Width = 65, Enabled = false };
     private readonly Panel _previewScroll = new() { Left = 10, Top = 516, Width = 1250, Height = 235, AutoScroll = true, BorderStyle = BorderStyle.FixedSingle };
     private readonly WorkoutProgressControl _preview = new() { Left = 0, Top = 0 };
@@ -43,6 +44,7 @@ public sealed class SessionBuilderControl : UserControl
     public event Action? PauseRequested;
     public event Action? ResumeRequested;
     public event Action? StopRequested;
+    public event Action? NextBlockRequested;
 
     public SessionBuilderControl()
     {
@@ -83,7 +85,7 @@ public sealed class SessionBuilderControl : UserControl
         }
 
         _previewScroll.Controls.Add(_preview);
-        _content.Controls.AddRange(new Control[] { _previewScroll, _current, _next, _overall, _start, _pause, _stop, _status });
+        _content.Controls.AddRange(new Control[] { _previewScroll, _current, _next, _overall, _start, _pause, _stop, _nextBlock, _status });
         _mode.SelectedIndexChanged += (_, _) => ModeChanged();
         _blocks.SelectedIndexChanged += (_, _) => LoadSelectedBlock();
         _sessionName.TextChanged += (_, _) => RefreshPreview();
@@ -101,6 +103,7 @@ public sealed class SessionBuilderControl : UserControl
             else ResumeRequested?.Invoke();
         };
         _stop.Click += (_, _) => StopRequested?.Invoke();
+        _nextBlock.Click += (_, _) => NextBlockRequested?.Invoke();
         RefreshPreview();
     }
 
@@ -293,6 +296,7 @@ public sealed class SessionBuilderControl : UserControl
         _pause.Enabled = active;
         _pause.Text = running ? "Pause" : "Resume";
         _stop.Enabled = active;
+        _nextBlock.Enabled = false;
         _start.Enabled = !active && _mode.SelectedIndex == 0;
         if (!active) RefreshPreview();
         _status.Text = message;
@@ -309,6 +313,7 @@ public sealed class SessionBuilderControl : UserControl
     public void ShowPosition(TrainingSession session, SessionPosition position, bool running)
     {
         if (position.BlockIndex < 0) return;
+        _nextBlock.Enabled = _active && running && !position.Finished && position.BlockIndex + 1 < session.Blocks.Count;
         var block = session.Blocks[position.BlockIndex];
         string target = session.Mode == "erg" ? $"{block.TargetWatts} W" : $"{block.GradientPercent:0.#}% grade";
         _current.Text = $"NOW: {block.Name} ({target}) — " +

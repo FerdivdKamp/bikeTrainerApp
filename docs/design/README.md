@@ -10,3 +10,6 @@ The profile uses duration for block width and target power for height. A
 progress marker, cyclist and outline identify the active block without relying
 on colour alone. The Windows workout preview also shows a cyclist. Tiny blocks,
 scrolling and unavailable telemetry need further design and device testing.
+
+The [Android Garmin Connect plan](garmin-connect-android.md) covers the proposed
+activity export and the prerequisites for any future integration.

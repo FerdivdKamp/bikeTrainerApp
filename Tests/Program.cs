@@ -34,6 +34,18 @@ var boundary = SessionClock.Locate(erg, TimeSpan.FromSeconds(60));
 Check(boundary.BlockIndex == 1 && boundary.BlockElapsedSeconds == 0, "Block boundary is incorrect.");
 Check(SessionClock.Locate(erg, TimeSpan.FromSeconds(70)).Finished, "Session should finish at its end.");
 
+var clock = new SessionClock();
+Check(!clock.NextBlock(), "An inactive session cannot skip a block.");
+clock.Start(erg);
+Check(clock.NextBlock() && clock.Position.BlockIndex == 1, "Skip did not start the next block.");
+Check(clock.Elapsed.TotalSeconds < 2, "Skipped time was counted as active time.");
+Check(!clock.NextBlock(), "The final block cannot be skipped.");
+clock.Stop();
+clock.Start(erg);
+clock.Pause();
+Check(!clock.NextBlock(), "A paused session cannot skip a block.");
+clock.Stop();
+
 var simulation = new TrainingSession { Name = "Hills", Mode = "simulation" };
 simulation.Blocks.Add(new TrainingBlock { Name = "Descent", DurationSeconds = 30, GradientPercent = -5 });
 Check(simulation.Validate().Count == 0, "Valid negative gradient rejected.");

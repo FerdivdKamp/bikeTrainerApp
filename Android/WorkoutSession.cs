@@ -107,6 +107,8 @@ public partial class MainActivity
         pauseButton.Enabled = sessionClock.IsActive && !sessionStarting && !sessionCommandPending;
         pauseButton.Text = sessionClock.IsRunning ? "Pause" : "Resume";
         stopButton.Enabled = sessionClock.IsActive || sessionStarting;
+        nextBlockButton.Enabled = sessionClock.IsRunning && !sessionCommandPending && runningWorkout != null &&
+            !position.Finished && position.BlockIndex + 1 < runningWorkout.Blocks.Count;
     }
 
     private async Task StartSessionAsync()
@@ -172,7 +174,7 @@ public partial class MainActivity
             while (!token.IsCancellationRequested && generation == sessionGeneration)
             {
                 await Task.Delay(1000, token);
-                if (!sessionClock.IsRunning) continue;
+                if (!sessionClock.IsRunning || sessionCommandPending) continue;
                 var position = sessionClock.Position;
                 if (position.Finished)
                 {
@@ -201,6 +203,40 @@ public partial class MainActivity
                 else await RecordAsync("", token);
                 RefreshSessionDisplay();
             }
+        }
+        catch (System.OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            if (generation == sessionGeneration && !destroyed)
+                await StopSessionAsync($"Session stopped: {ex.Message}");
+        }
+    }
+
+    private async Task NextBlockAsync()
+    {
+        if (sessionCommandPending || runningWorkout == null || !sessionClock.NextBlock()) return;
+        int generation = sessionGeneration;
+        var token = sessionCancellation?.Token ?? default;
+        sessionCommandPending = true;
+        sessionClock.Pause();
+        RefreshSessionDisplay();
+        try
+        {
+            int index = sessionClock.Position.BlockIndex;
+            var result = await trainer.SetTargetPowerWithResultAsync(runningWorkout.Blocks[index].TargetWatts!.Value, token);
+            if (generation != sessionGeneration) return;
+            if (!result.Accepted)
+            {
+                await StopSessionAsync($"Block target was not confirmed: {result.Message}");
+                return;
+            }
+            lastBlock = index;
+            await RecordAsync("block", token);
+            if (generation != sessionGeneration) return;
+            sessionClock.Resume();
+            sessionCommandPending = false;
+            sessionStatus.Text = "Started the next block.";
+            RefreshSessionDisplay();
         }
         catch (System.OperationCanceledException) { }
         catch (Exception ex)
@@ -279,6 +315,7 @@ public partial class MainActivity
         {
             sessionStatus.Text = message + (hadRecording ? " Ride saved on this phone." : "");
             RefreshSessionDisplay();
+            RequestAutomaticDriveSync();
         }
     }
 
