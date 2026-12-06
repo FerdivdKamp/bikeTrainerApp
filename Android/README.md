@@ -74,3 +74,6 @@ used to sign the APK. Debug and release signatures require separate registered
 fingerprints. No client secret belongs in the application or repository.
 A physical device and Google account are needed to verify authorization,
 offline retry and the resulting Drive files.
+
+For the complete personal-account setup, including the consent screen and APK
+signing fingerprint, see the [Google Drive backup guide](../docs/guides/google-drive-backup.md).

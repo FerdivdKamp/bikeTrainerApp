@@ -193,3 +193,25 @@ The HRM can be tested without a Tacx trainer connection.
 When sharing a result for analysis, provide the CSV and note approximately when
 you started moving and what BPM you expected. This gives us a reference point
 for interpreting the packet flags and value bytes.
+
+## Documentation site
+
+The [documentation source](docs/index.md) includes setup guides, design documents,
+and architecture decision records. Install [Poetry](https://python-poetry.org/docs/#installation)
+and Python 3.10 or later, then build and preview the documentation locally:
+
+```powershell
+poetry install
+poetry run mkdocs serve
+```
+
+Poetry creates an isolated virtual environment and installs the versions in
+`poetry.lock`. Run `poetry install` again after the lock file changes. Press
+Ctrl+C to stop the local server.
+
+MkDocs automatically discovers Markdown files under `docs/`. The Documentation
+GitHub Actions workflow builds pull requests and publishes pushes to `master` to
+GitHub Pages. To enable publishing, a repository administrator must set
+**Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The
+site becomes available after the workflow runs; publishing is not automatic until
+that repository setting is enabled and these changes reach `master`.
