@@ -34,7 +34,18 @@
     <rect x="846" y="356" width="80" height="100" rx="4" fill="#e78055"/>
     <rect x="926" y="404" width="48" height="52" rx="4" fill="#a6baba"/>
     <line x1="774" y1="340" x2="774" y2="469" stroke="#ffffff" stroke-width="3"/>
-    <circle cx="774" cy="340" r="6" fill="#ffffff"/>
+    <g transform="translate(774 336)" stroke-linecap="round" stroke-linejoin="round">
+      <g fill="none" stroke="#ffffff" stroke-width="2">
+        <circle cx="-13" cy="-6" r="6"/><circle cx="13" cy="-6" r="6"/>
+        <path d="M-13 -6 L-3 -17 L13 -6 Z"/>
+      </g>
+      <path d="M-4 -22 L1 -15" stroke="#111111" stroke-width="5"/>
+      <path d="M-1 -18 L1 -15" stroke="#cf2a30" stroke-width="5"/>
+      <path d="M-4 -22 L5 -29" stroke="#cf2a30" stroke-width="7"/>
+      <path d="M0 -23 L5 -27" stroke="#225b9d" stroke-width="3"/>
+      <path d="M3 -29 L7 -30" stroke="#ffffff" stroke-width="5"/>
+      <circle cx="9" cy="-34" r="4" fill="#daac89"/>
+    </g>
     <text x="654" y="490" font-size="13" fill="#b7d5cb">Start</text>
     <text x="934" y="490" font-size="13" fill="#b7d5cb">Finish</text>
     <text x="604" y="548" font-size="15" font-weight="bold" fill="#ffffff">A marker shows progress</text>

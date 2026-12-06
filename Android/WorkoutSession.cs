@@ -84,12 +84,14 @@ public partial class MainActivity
         if (sessionDisplay == null) return;
         var plan = runningWorkout ?? SnapshotWorkout();
         var position = sessionClock.Position;
+        sessionProfile?.SetWorkout(plan, sessionClock.IsActive ? position : null);
         string detail = plan.Blocks.Count == 0 ? "No blocks yet." :
             sessionClock.IsActive && position.BlockIndex >= 0
                 ? $"Block {position.BlockIndex + 1}/{plan.Blocks.Count}: {plan.Blocks[position.BlockIndex].Name}\n" +
                   $"Target: {plan.Blocks[position.BlockIndex].TargetWatts} W\n" +
                   $"Block: {TimeSpan.FromSeconds(position.BlockElapsedSeconds):hh\\:mm\\:ss} / " +
                   $"{TimeSpan.FromSeconds(plan.Blocks[position.BlockIndex].DurationSeconds):hh\\:mm\\:ss}\n" +
+                  $"Remaining: {TimeSpan.FromSeconds(Math.Max(0, plan.Blocks[position.BlockIndex].DurationSeconds - position.BlockElapsedSeconds)):hh\\:mm\\:ss}\n" +
                   plan.Blocks[position.BlockIndex].Instruction
                 : $"{plan.Blocks.Count} blocks, {TimeSpan.FromSeconds(plan.TotalSeconds):hh\\:mm\\:ss}";
         sessionDisplay.Text = $"{plan.Name}\n{detail}\n\n{trainerReading}\n{heartReading}";

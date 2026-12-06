@@ -13,6 +13,7 @@ public partial class MainActivity
     private LinearLayout? connectPage, testPage, createPage, sessionPage;
     private EditText workoutName = null!, blockName = null!, blockSeconds = null!, blockWatts = null!, blockInstruction = null!;
     private LinearLayout blockList = null!;
+    private WorkoutProfileView? workoutProfile, sessionProfile;
     private TextView workoutStatus = null!, workoutSummary = null!, selectedBlockLabel = null!, sessionStatus = null!, sessionDisplay = null!;
     private Button pauseButton = null!, startButton = null!, stopButton = null!;
     private TrainingSession workout = new();
@@ -128,6 +129,8 @@ public partial class MainActivity
             MakeButton("Save", async () => await SaveWorkoutAsync())));
         page.AddView(workoutStatus);
         page.AddView(workoutSummary);
+        workoutProfile = new WorkoutProfileView(this);
+        page.AddView(workoutProfile, new LinearLayout.LayoutParams(-1, (int)(210 * Resources!.DisplayMetrics!.Density)));
         page.AddView(Label("Tap a block to edit it. Hold and drag to reorder."));
         page.AddView(blockList);
         page.AddView(selectedBlockLabel);
@@ -164,10 +167,12 @@ public partial class MainActivity
         page.AddView(Label("Session", 24));
         sessionDisplay = Label("", 19);
         sessionStatus = Label("Select or create a workout, then connect your trainer.");
+        sessionProfile = new WorkoutProfileView(this);
         startButton = MakeButton("Start session", async () => await StartSessionAsync());
         pauseButton = MakeButton("Pause / resume", PauseOrResume);
         stopButton = MakeButton("Stop and save", async () => await StopSessionAsync("Session stopped."));
         page.AddView(sessionDisplay);
+        page.AddView(sessionProfile, new LinearLayout.LayoutParams(-1, (int)(210 * Resources!.DisplayMetrics!.Density)));
         page.AddView(sessionStatus);
         page.AddView(startButton);
         page.AddView(pauseButton);
@@ -184,6 +189,7 @@ public partial class MainActivity
         blockList.RemoveAllViews();
         long total = workout.TotalSeconds;
         workoutSummary.Text = $"{workout.Blocks.Count} blocks · {total / 3600:00}:{total / 60 % 60:00}:{total % 60:00} total";
+        workoutProfile?.SetWorkout(workout, null);
         selectedBlockLabel.Text = selectedBlock >= 0 && selectedBlock < workout.Blocks.Count
             ? $"Editing block {selectedBlock + 1}: {workout.Blocks[selectedBlock].Name}"
             : "New block";

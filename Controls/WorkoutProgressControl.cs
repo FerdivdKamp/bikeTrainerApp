@@ -33,7 +33,7 @@ public sealed class WorkoutProgressControl : Control
     public void SetSession(TrainingSession? session)
     {
         _session = session;
-        _position = default;
+        _position = new SessionPosition(-1, 0, 0, false);
         _previousBlock = -1;
         _jump.Reset();
         _animation.Stop();
@@ -162,15 +162,28 @@ public sealed class WorkoutProgressControl : Control
                 double t = Math.Clamp(_jump.Elapsed.TotalSeconds / 0.6, 0, 1);
                 py = (int)(oldY + (riderY - oldY) * t - 25 * Math.Sin(Math.PI * t));
             }
-            // An original, simple cyclist drawn from shapes; no external sprite assets.
+            py = Math.Max(40, py);
+            // Progress remains visible independently of the rider and block colours.
+            using var progress = new Pen(Color.FromArgb(24, 54, 56), 2);
+            g.DrawLine(progress, px, 48, px, BaseY);
             using var ink = new Pen(Color.FromArgb(32, 50, 71), 2);
-            g.DrawEllipse(ink, px - 13, py + 4, 10, 10);
-            g.DrawEllipse(ink, px + 5, py + 4, 10, 10);
-            g.DrawLine(ink, px - 8, py + 9, px + 2, py - 1);
-            g.DrawLine(ink, px + 2, py - 1, px + 10, py + 9);
-            g.DrawLine(ink, px - 8, py + 9, px + 10, py + 9);
-            g.DrawLine(ink, px + 2, py - 1, px - 1, py - 12);
-            g.FillEllipse(Brushes.DarkOrange, px - 5, py - 19, 9, 9);
+            g.DrawEllipse(ink, px - 19, py - 12, 12, 12);
+            g.DrawEllipse(ink, px + 7, py - 12, 12, 12);
+            g.DrawLine(ink, px - 13, py - 6, px - 3, py - 17);
+            g.DrawLine(ink, px - 3, py - 17, px + 13, py - 6);
+            g.DrawLine(ink, px + 13, py - 6, px - 13, py - 6);
+            using var shorts = new Pen(Color.Black, 5);
+            using var red = new Pen(Color.FromArgb(207, 42, 48), 5);
+            using var jersey = new Pen(Color.FromArgb(207, 42, 48), 7);
+            using var blue = new Pen(Color.FromArgb(34, 91, 157), 3);
+            using var shoulders = new Pen(Color.White, 5);
+            using var skin = new SolidBrush(Color.FromArgb(218, 172, 137));
+            g.DrawLine(shorts, px - 4, py - 22, px + 1, py - 15);
+            g.DrawLine(red, px - 1, py - 18, px + 1, py - 15);
+            g.DrawLine(jersey, px - 4, py - 22, px + 5, py - 29);
+            g.DrawLine(blue, px, py - 23, px + 5, py - 27);
+            g.DrawLine(shoulders, px + 3, py - 29, px + 7, py - 30);
+            g.FillEllipse(skin, px + 5, py - 38, 8, 8);
         }
     }
 
