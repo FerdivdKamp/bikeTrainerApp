@@ -26,7 +26,7 @@
     <text x="604" y="201" font-size="24" font-weight="bold" fill="#ffffff">Short intervals</text>
     <text x="604" y="228" font-size="15" fill="#b7d5cb">Block 2 of 5 · Effort</text>
     <text x="604" y="300" font-size="46" font-weight="bold" fill="#ffffff">250 <tspan font-size="20">W target</tspan></text>
-    <text x="604" y="333" font-size="16" fill="#b7d5cb">02:30 remaining in block</text>
+    <text x="604" y="333" font-size="16" fill="#b7d5cb">02:30 left</text>
     <line x1="624" y1="456" x2="998" y2="456" stroke="#719590" stroke-width="2"/>
     <rect x="654" y="396" width="80" height="60" rx="4" fill="#708e89"/>
     <rect x="734" y="356" width="80" height="100" rx="4" fill="#e78055" stroke="#ffffff" stroke-width="3"/>
@@ -39,8 +39,8 @@
         <circle cx="-13" cy="-6" r="6"/><circle cx="13" cy="-6" r="6"/>
         <path d="M-13 -6 L-3 -17 L13 -6 Z"/>
       </g>
-      <path d="M-4 -22 L1 -15" stroke="#111111" stroke-width="5"/>
-      <path d="M-1 -18 L1 -15" stroke="#cf2a30" stroke-width="5"/>
+      <path d="M-6 -23 L2 -14" stroke="#111111" stroke-width="5"/>
+      <path d="M1 -15 L2 -14" stroke="#cf2a30" stroke-width="2"/>
       <path d="M-4 -22 L5 -29" stroke="#cf2a30" stroke-width="7"/>
       <path d="M-3 -22 L2 -26" stroke="#225b9d" stroke-width="3"/>
       <path d="M1 -27 L7 -30" stroke="#ffffff" stroke-width="5"/>

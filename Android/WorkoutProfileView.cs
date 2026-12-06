@@ -91,9 +91,10 @@ public sealed class WorkoutProfileView : View
         canvas.DrawLine(x + 13, y - 6, x - 13, y - 6, paint);
         paint.StrokeWidth = 5;
         paint.Color = Color.Black;
-        canvas.DrawLine(x - 4, y - 22, x + 1, y - 15, paint);
+        canvas.DrawLine(x - 6, y - 23, x + 2, y - 14, paint);
         paint.Color = Color.Rgb(207, 42, 48);
-        canvas.DrawLine(x - 1, y - 18, x + 1, y - 15, paint);
+        paint.StrokeWidth = 2;
+        canvas.DrawLine(x + 1, y - 15, x + 2, y - 14, paint);
         paint.StrokeWidth = 7;
         canvas.DrawLine(x - 4, y - 22, x + 5, y - 29, paint);
         paint.Color = Color.Rgb(34, 91, 157);

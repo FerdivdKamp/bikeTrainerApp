@@ -173,13 +173,13 @@ public sealed class WorkoutProgressControl : Control
             g.DrawLine(ink, px - 3, py - 17, px + 13, py - 6);
             g.DrawLine(ink, px + 13, py - 6, px - 13, py - 6);
             using var shorts = new Pen(Color.Black, 5);
-            using var red = new Pen(Color.FromArgb(207, 42, 48), 5);
+            using var red = new Pen(Color.FromArgb(207, 42, 48), 2);
             using var jersey = new Pen(Color.FromArgb(207, 42, 48), 7);
             using var blue = new Pen(Color.FromArgb(34, 91, 157), 3);
             using var shoulders = new Pen(Color.White, 5);
             using var skin = new SolidBrush(Color.FromArgb(218, 172, 137));
-            g.DrawLine(shorts, px - 4, py - 22, px + 1, py - 15);
-            g.DrawLine(red, px - 1, py - 18, px + 1, py - 15);
+            g.DrawLine(shorts, px - 6, py - 23, px + 2, py - 14);
+            g.DrawLine(red, px + 1, py - 15, px + 2, py - 14);
             g.DrawLine(jersey, px - 4, py - 22, px + 5, py - 29);
             g.DrawLine(blue, px - 3, py - 22, px + 2, py - 26);
             g.DrawLine(shoulders, px + 1, py - 27, px + 7, py - 30);
