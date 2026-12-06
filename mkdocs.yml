@@ -1,0 +1,7 @@
+﻿site_name: ErgTrainer documentation
+site_description: Guides, designs, and architecture decisions for ErgTrainer
+repo_url: https://github.com/FerdivdKamp/bikeTrainerApp
+
+# MkDocs discovers Markdown under docs/ automatically, including new ADRs.
+theme:
+  name: mkdocs
