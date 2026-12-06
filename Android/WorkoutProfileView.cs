@@ -10,8 +10,9 @@ public sealed class WorkoutProfileView : View
 {
     private TrainingSession? workout;
     private SessionPosition? position;
+    private readonly bool dark;
 
-    public WorkoutProfileView(Context context) : base(context) { }
+    public WorkoutProfileView(Context context, bool dark = false) : base(context) { this.dark = dark; }
 
     public void SetWorkout(TrainingSession plan, SessionPosition? current)
     {
@@ -30,10 +31,10 @@ public sealed class WorkoutProfileView : View
         float left = 25, right = Math.Max(left + 1, width - 25);
         const float top = 72, bottom = 170;
         using var paint = new Paint(PaintFlags.AntiAlias);
-        canvas.DrawColor(Color.Rgb(238, 243, 242));
+        canvas.DrawColor(dark ? Color.Rgb(23, 58, 61) : Color.Rgb(238, 243, 242));
         if (workout?.Blocks is not { Count: > 0 } blocks || workout.TotalSeconds <= 0)
         {
-            paint.Color = Color.Rgb(84, 123, 121);
+            paint.Color = dark ? Color.Rgb(183, 213, 203) : Color.Rgb(84, 123, 121);
             paint.TextSize = 14;
             canvas.DrawText("Add blocks to preview the workout", left, 105, paint);
             canvas.Restore();
@@ -54,7 +55,7 @@ public sealed class WorkoutProfileView : View
             canvas.DrawRect(x, blockTop, x + blockWidth, bottom, paint);
             if (position.HasValue && i == position.Value.BlockIndex && !position.Value.Finished)
             {
-                paint.Color = Color.Rgb(24, 54, 56);
+                paint.Color = dark ? Color.White : Color.Rgb(24, 54, 56);
                 paint.SetStyle(Paint.Style.Stroke);
                 paint.StrokeWidth = 2;
                 canvas.DrawRect(x, blockTop, x + blockWidth, bottom, paint);
@@ -63,27 +64,27 @@ public sealed class WorkoutProfileView : View
             }
             x += blockWidth;
         }
-        paint.Color = Color.Rgb(84, 123, 121);
+        paint.Color = dark ? Color.Rgb(183, 213, 203) : Color.Rgb(84, 123, 121);
         paint.TextSize = 12;
         canvas.DrawText("0", left, 190, paint);
         string duration = $"{TimeSpan.FromSeconds(workout.TotalSeconds):hh\\:mm\\:ss}";
         canvas.DrawText(duration, right - paint.MeasureText(duration), 190, paint);
         if (position.HasValue && position.Value.BlockIndex >= 0 && !position.Value.Finished)
         {
-            paint.Color = Color.Rgb(24, 54, 56);
+            paint.Color = dark ? Color.White : Color.Rgb(24, 54, 56);
             paint.StrokeWidth = 2;
             canvas.DrawLine(markerX, top, markerX, bottom, paint);
-            DrawCyclist(canvas, paint, markerX, top - 4);
+            DrawCyclist(canvas, paint, markerX, top - 4, dark);
         }
         canvas.Restore();
     }
 
     // The rider's wheels sit above the progress line, leaving the profile unobscured.
-    private static void DrawCyclist(Canvas canvas, Paint paint, float x, float y)
+    private static void DrawCyclist(Canvas canvas, Paint paint, float x, float y, bool dark)
     {
         paint.SetStyle(Paint.Style.Stroke);
         paint.StrokeWidth = 2;
-        paint.Color = Color.Rgb(24, 54, 56);
+        paint.Color = dark ? Color.White : Color.Rgb(24, 54, 56);
         canvas.DrawCircle(x - 13, y - 6, 6, paint);
         canvas.DrawCircle(x + 13, y - 6, 6, paint);
         canvas.DrawLine(x - 13, y - 6, x - 3, y - 17, paint);
