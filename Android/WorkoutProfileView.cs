@@ -98,10 +98,10 @@ public sealed class WorkoutProfileView : View
         canvas.DrawLine(x - 4, y - 22, x + 5, y - 29, paint);
         paint.Color = Color.Rgb(34, 91, 157);
         paint.StrokeWidth = 3;
-        canvas.DrawLine(x, y - 23, x + 5, y - 27, paint);
+        canvas.DrawLine(x - 3, y - 22, x + 2, y - 26, paint);
         paint.Color = Color.White;
         paint.StrokeWidth = 5;
-        canvas.DrawLine(x + 3, y - 29, x + 7, y - 30, paint);
+        canvas.DrawLine(x + 1, y - 27, x + 7, y - 30, paint);
         paint.SetStyle(Paint.Style.Fill);
         paint.Color = Color.Rgb(218, 172, 137);
         canvas.DrawCircle(x + 9, y - 34, 4, paint);

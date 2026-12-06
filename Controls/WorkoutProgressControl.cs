@@ -181,8 +181,8 @@ public sealed class WorkoutProgressControl : Control
             g.DrawLine(shorts, px - 4, py - 22, px + 1, py - 15);
             g.DrawLine(red, px - 1, py - 18, px + 1, py - 15);
             g.DrawLine(jersey, px - 4, py - 22, px + 5, py - 29);
-            g.DrawLine(blue, px, py - 23, px + 5, py - 27);
-            g.DrawLine(shoulders, px + 3, py - 29, px + 7, py - 30);
+            g.DrawLine(blue, px - 3, py - 22, px + 2, py - 26);
+            g.DrawLine(shoulders, px + 1, py - 27, px + 7, py - 30);
             g.FillEllipse(skin, px + 5, py - 38, 8, 8);
         }
     }

@@ -42,8 +42,8 @@
       <path d="M-4 -22 L1 -15" stroke="#111111" stroke-width="5"/>
       <path d="M-1 -18 L1 -15" stroke="#cf2a30" stroke-width="5"/>
       <path d="M-4 -22 L5 -29" stroke="#cf2a30" stroke-width="7"/>
-      <path d="M0 -23 L5 -27" stroke="#225b9d" stroke-width="3"/>
-      <path d="M3 -29 L7 -30" stroke="#ffffff" stroke-width="5"/>
+      <path d="M-3 -22 L2 -26" stroke="#225b9d" stroke-width="3"/>
+      <path d="M1 -27 L7 -30" stroke="#ffffff" stroke-width="5"/>
       <circle cx="9" cy="-34" r="4" fill="#daac89"/>
     </g>
     <text x="654" y="490" font-size="13" fill="#b7d5cb">Start</text>
