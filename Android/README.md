@@ -1,5 +1,8 @@
 # Android MVP
 
+The UI technology decision is documented in
+[ADR 1: Retain the native Android UI](../docs/adr/0001-android-ui.md).
+
 This Android-only .NET application reuses the existing sensor and session code.
 It has Connect, Test, Create and Session pages. Keep the app open during a ride;
 background workouts are not supported, and leaving the app pauses the clock.
