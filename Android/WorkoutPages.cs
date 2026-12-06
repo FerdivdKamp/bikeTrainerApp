@@ -19,7 +19,7 @@ public partial class MainActivity
     private WorkoutProfileView? workoutProfile, sessionProfile;
     private TextView workoutStatus = null!, workoutSummary = null!, selectedBlockLabel = null!, sessionStatus = null!, sessionDisplay = null!;
     private TextView sessionDetail = null!, sessionTarget = null!, sessionTiming = null!, sessionMetrics = null!;
-    private Button pauseButton = null!, startButton = null!, stopButton = null!;
+    private Button pauseButton = null!, startButton = null!, stopButton = null!, nextBlockButton = null!;
     private TrainingSession workout = new();
     private int selectedBlock = -1;
     private string? selectedWorkoutPath;
@@ -195,6 +195,7 @@ public partial class MainActivity
         sessionProfile = new WorkoutProfileView(this, dark: true);
         startButton = MakeButton("Start session", async () => await StartSessionAsync());
         pauseButton = MakeButton("Pause / resume", PauseOrResume);
+        nextBlockButton = MakeButton("Next block", async () => await NextBlockAsync());
         stopButton = MakeButton("Stop and save", async () => await StopSessionAsync("Session stopped."));
         card.AddView(sessionDisplay);
         card.AddView(sessionDetail);
@@ -207,6 +208,7 @@ public partial class MainActivity
         page.AddView(sessionStatus);
         page.AddView(startButton);
         page.AddView(pauseButton);
+        page.AddView(nextBlockButton);
         page.AddView(stopButton);
         page.AddView(MakeButton("Open saved workout", async () => await OpenWorkoutAsync()));
         page.AddView(MakeButton("Saved ride recordings", ShowRecordings));

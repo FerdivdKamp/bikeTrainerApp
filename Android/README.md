@@ -25,7 +25,9 @@ workouts on Create or Session. Each local save creates a new copy.
 
 On Session, start a valid ERG workout after connecting a trainer that supports
 Tacx FE-C-over-BLE control. The first target must be accepted before the clock
-starts. Pause keeps the current target; stopping, finishing or disconnecting can
+starts. **Next block** skips the rest of the current block and sends the next
+target; it is available while running, except on the final block. Skipped time
+does not count as riding time. Pause keeps the current target; stopping, finishing or disconnecting can
 also leave the last target in effect. The app stops on trainer disconnection
 or a rejected block command. It does not yet reconnect during a workout.
 

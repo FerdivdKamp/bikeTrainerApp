@@ -461,6 +461,7 @@ namespace ErgTrainer
             _sessionBuilder.PauseRequested += PauseSession;
             _sessionBuilder.ResumeRequested += ResumeSession;
             _sessionBuilder.StopRequested += StopSession;
+            _sessionBuilder.NextBlockRequested += NextSessionBlock;
             _sessionTicker.Tick += SessionTicker_Tick;
 
             // Event handlers
@@ -1205,6 +1206,13 @@ namespace ErgTrainer
                     }
                 }
             }
+        }
+
+        private void NextSessionBlock()
+        {
+            if (_sessionCommandPending || _sessionRecovering || !_sessionClock.NextBlock()) return;
+            _sessionEventLog.Write("block_skipped");
+            SessionTicker_Tick(this, EventArgs.Empty);
         }
 
         private void SessionTicker_Tick(object? sender, EventArgs e)

@@ -13,6 +13,13 @@ The application targets Windows and x64. Trainer and heart-rate connections use 
 
 You can also open ergtrainer.sln in Visual Studio and start it with F5.
 
+## Terminology
+
+A **workout** is the reusable plan of blocks, targets and instructions. A
+**session** is one execution of that workout; its recorded result is an
+**activity** (or ride). Existing `TrainingSession` types, Session Builder
+labels and `.ergsession.json` files retain their names for compatibility.
+
 ## Training sessions
 
 The **Trainer** tab keeps the existing live BLE interface and free-ride timer.
@@ -24,7 +31,10 @@ Save/Load dialogs. The builder accepts gradients from -20% to 20% for planning.
 To run an ERG session, connect a Tacx trainer that reports **Tacx FE-C over BLE**
 control, stop the free-ride timer, and select **Start session**. The app sends
 the first watt target before starting the session clock, then sends each new
-target at its block boundary. Pause freezes the clock and visual progress but
+target at its block boundary. During a running session, **Next block** skips
+the remaining time in the current block and applies the next target; it is
+disabled while paused or on the final block. Skipped time does not count as
+active riding time. Pause freezes the clock and visual progress but
 leaves the current trainer target in effect. Stopping or finishing also leaves
 the last target in effect until you change it or disconnect the trainer.
 If the trainer connection drops during a session, the clock pauses and the app
