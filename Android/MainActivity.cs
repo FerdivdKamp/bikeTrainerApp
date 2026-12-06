@@ -69,6 +69,7 @@ public partial class MainActivity : Activity
         heartRate.HeartRateReceived += HeartRateReceived;
         UpdateButtons();
         ShowPage("Connect");
+        RequestAutomaticDriveSync();
     }
 
     private sealed class SystemBarInsetsListener : Java.Lang.Object, View.IOnApplyWindowInsetsListener

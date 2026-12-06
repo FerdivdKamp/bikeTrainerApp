@@ -1,3 +1,4 @@
+using Android.Gms.Auth.Api.Identity;
 using System.Globalization;
 using Android.Content;
 using Color = Android.Graphics.Color;
@@ -213,6 +214,12 @@ public partial class MainActivity
         page.AddView(MakeButton("Open saved workout", async () => await OpenWorkoutAsync()));
         page.AddView(MakeButton("Saved ride recordings", ShowRecordings));
         page.AddView(MakeButton("Export saved ride", ExportRide));
+        driveStatus = Label("Connect Google Drive to back up all saved rides and workouts to an ErgTrainer folder.");
+        page.AddView(driveStatus);
+        page.AddView(MakeButton("Connect Google Drive", ConnectDrive));
+        page.AddView(MakeButton("Retry Drive sync", RequestAutomaticDriveSync));
+        page.AddView(MakeButton("Disable Drive sync", DisableDriveSync));
+        RequestAutomaticDriveSync();
         return page;
     }
 
@@ -354,6 +361,7 @@ public partial class MainActivity
             await TrainingSessionFiles.SaveAsync(path, snapshot, lifetime.Token);
             selectedWorkoutPath = path;
             workoutStatus.Text = "Workout saved on this phone.";
+            RequestAutomaticDriveSync();
         }
         catch (Exception ex) when (ex is not System.OperationCanceledException)
         { workoutStatus.Text = $"Could not save workout: {ex.Message}"; }
@@ -446,6 +454,13 @@ public partial class MainActivity
     protected override async void OnActivityResult(int requestCode, Result resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
+        if (requestCode == DriveAuthorizationRequest)
+        {
+            if (resultCode != Result.Ok || data == null) { SetDriveStatus("Google Drive authorization cancelled."); return; }
+            try { DriveAuthorized(Identity.GetAuthorizationClient(this).GetAuthorizationResultFromIntent(data)); }
+            catch (Exception ex) { SetDriveStatus($"Drive authorization failed: {ex.Message}"); }
+            return;
+        }
         if (requestCode != ExportRequest) return;
         string? path = pendingExport;
         pendingExport = null;

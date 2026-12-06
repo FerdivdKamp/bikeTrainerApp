@@ -35,8 +35,8 @@ Each ride saves a workout snapshot and records timestamped telemetry in a CSV,
 flushed approximately once per second. Saved ride filenames are listed on the
 Session page and can be exported to a document provider. Workouts and rides are
 kept in app-private storage: uninstalling the app or clearing its data removes
-them, so export copies you want to keep. Export is user initiated, not automatic
-cloud sync. Session audio cues, simulation workouts and background operation
+them, so export copies you want to keep. Google Drive backup is optional, as
+described below. Session audio cues, simulation workouts and background operation
 are not implemented.
 
 BLE control, recording, export and the sound mix must be verified on the physical
@@ -48,3 +48,24 @@ connect it to the computer and approve the debugging prompt. Android's
 `adb logcat` records crashes and FE-C command/status diagnostics under the
 `ErgTrainer` tag. These diagnostics include trainer protocol packets; avoid
 sharing unreviewed logs publicly.
+
+## Google Drive backup
+
+On Session, choose **Connect Google Drive** and approve access to enable a
+one-way backup of all saved ride CSVs and workout snapshots into an app-created
+`ErgTrainer` folder in your Drive. The app attempts sync when it opens, after a
+ride stops, and when a workout is saved. It retries pending files when the app
+is opened or you tap **Retry Drive sync**. Keep the app open while it syncs;
+there is no background job. **Disable Drive sync** stops future attempts and
+leaves existing Drive files untouched. You can also revoke access in your Google
+account settings. Local recordings remain on the phone.
+
+This backs up CSV and workout JSON, not FIT files, and does not upload to
+Garmin Connect. Google Drive access requires Google Play services and an Android
+OAuth client in a Google Cloud project with the Drive API enabled. Configure the
+OAuth consent screen, add your account as a test user if required, and register
+package `com.ergtrainer.mobile` with the SHA-1 fingerprint of the certificate
+used to sign the APK. Debug and release signatures require separate registered
+fingerprints. No client secret belongs in the application or repository.
+A physical device and Google account are needed to verify authorization,
+offline retry and the resulting Drive files.

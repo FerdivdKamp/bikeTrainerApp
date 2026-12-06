@@ -315,6 +315,7 @@ public partial class MainActivity
         {
             sessionStatus.Text = message + (hadRecording ? " Ride saved on this phone." : "");
             RefreshSessionDisplay();
+            RequestAutomaticDriveSync();
         }
     }
 

@@ -15,5 +15,6 @@
     <PackageReference Include="InTheHand.BluetoothLE" Version="4.0.43" />
     <Compile Include="..\Sensors\*.cs" Link="Sensors\%(Filename)%(Extension)" />
     <Compile Include="..\Sessions\*.cs" Link="Sessions\%(Filename)%(Extension)" />
+    <PackageReference Include="Xamarin.GooglePlayServices.Auth" Version="122.0.0" />
   </ItemGroup>
 </Project>
