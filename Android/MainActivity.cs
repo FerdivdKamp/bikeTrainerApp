@@ -16,8 +16,16 @@ namespace ErgTrainer.AndroidApp;
 [Activity(Label = "ErgTrainer", MainLauncher = true, Exported = true)]
 public partial class MainActivity : Activity
 {
-    private readonly BleTacxTrainer trainer = new();
-    private readonly BleHeartRateSensor heartRate = new();
+    private readonly WorkoutRuntime runtime = WorkoutRuntime.Instance;
+    private BleTacxTrainer trainer => runtime.trainer;
+    private BleHeartRateSensor heartRate => runtime.heartRate;
+    private ErgTrainer.Sessions.SessionClock sessionClock => runtime.sessionClock;
+    private bool sessionStarting { get => runtime.sessionStarting; set => runtime.sessionStarting = value; }
+    private bool sessionCommandPending { get => runtime.sessionCommandPending; set => runtime.sessionCommandPending = value; }
+    private ErgTrainer.Sessions.TrainingSession? runningWorkout => runtime.runningWorkout;
+    private BluetoothDevice? connectedTrainer { get => runtime.connectedTrainer; set => runtime.connectedTrainer = value; }
+    private BluetoothDevice? connectedHeartRate { get => runtime.connectedHeartRate; set => runtime.connectedHeartRate = value; }
+    private StreamWriter? recording => runtime.recording;
     private readonly CancellationTokenSource lifetime = new();
     private IReadOnlyList<DeviceScanner.FoundDevice> devices = Array.Empty<DeviceScanner.FoundDevice>();
     private TextView status = null!;
@@ -28,10 +36,6 @@ public partial class MainActivity : Activity
     private Button sound = null!;
     private bool busy;
     private bool destroyed;
-    private BluetoothDevice? connectedTrainer;
-    private BluetoothDevice? connectedHeartRate;
-    private TrainerData? latestTrainerData;
-    private int? latestHeartRate;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -64,12 +68,14 @@ public partial class MainActivity : Activity
         if (OperatingSystem.IsAndroidVersionAtLeast(30))
             root.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener());
         SetContentView(root);
-        trainer.DataUpdated += TrainerDataUpdated;
-        trainer.ControlDiagnostic += TrainerControlDiagnostic;
-        heartRate.HeartRateReceived += HeartRateReceived;
+        runtime.Changed += RuntimeChanged;
+        RuntimeChanged();
         UpdateButtons();
-        ShowPage("Connect");
+        ShowPage(sessionClock.IsActive || sessionStarting ? "Session" : "Connect");
         RequestAutomaticDriveSync();
+        if (OperatingSystem.IsAndroidVersionAtLeast(33) &&
+            CheckSelfPermission(Manifest.Permission.PostNotifications) != Permission.Granted)
+            RequestPermissions(new[] { Manifest.Permission.PostNotifications }, 2);
     }
 
     private sealed class SystemBarInsetsListener : Java.Lang.Object, View.IOnApplyWindowInsetsListener
@@ -150,7 +156,7 @@ public partial class MainActivity : Activity
 
     private async Task ConnectAsync(BluetoothDevice device, bool isTrainer)
     {
-        if (sessionClock.IsActive || sessionStarting || sessionCommandPending)
+        if (sessionClock.IsActive || sessionStarting || sessionCommandPending || runtime.serviceStarting)
         {
             status.Text = "Stop the active session before changing devices.";
             return;
@@ -163,13 +169,13 @@ public partial class MainActivity : Activity
             global::Android.Util.Log.Info("ErgTrainer", $"Connecting {(isTrainer ? "trainer" : "heart-rate monitor")}.");
             if (isTrainer)
             {
-                if (connectedTrainer != null) connectedTrainer.GattServerDisconnected -= TrainerDisconnected;
+                if (connectedTrainer != null) connectedTrainer.GattServerDisconnected -= runtime.TrainerDisconnected;
                 connectedTrainer = null;
                 await trainer.DisconnectAsync();
             }
             else
             {
-                if (connectedHeartRate != null) connectedHeartRate.GattServerDisconnected -= HeartRateDisconnected;
+                if (connectedHeartRate != null) connectedHeartRate.GattServerDisconnected -= runtime.HeartRateDisconnected;
                 connectedHeartRate = null;
                 await heartRate.DisconnectAsync();
             }
@@ -184,16 +190,17 @@ public partial class MainActivity : Activity
             else if (isTrainer)
             {
                 connectedTrainer = device;
-                device.GattServerDisconnected += TrainerDisconnected;
+                device.GattServerDisconnected += runtime.TrainerDisconnected;
             }
             else
             {
                 connectedHeartRate = device;
-                device.GattServerDisconnected += HeartRateDisconnected;
+                device.GattServerDisconnected += runtime.HeartRateDisconnected;
             }
-            if (!destroyed) status.Text = connected
+            runtime.DeviceStatus = connected
                 ? $"Connected {(isTrainer ? "trainer" : "heart-rate monitor")}: {device.Name}"
                 : "Connection failed. Check that the correct device is awake and try again.";
+            if (!destroyed) RuntimeChanged();
             global::Android.Util.Log.Info("ErgTrainer", $"{(isTrainer ? "Trainer" : "Heart-rate monitor")} connection result: {connected}.");
         }
         catch (OperationCanceledException) { }
@@ -207,33 +214,53 @@ public partial class MainActivity : Activity
         finally { busy = false; if (!destroyed) UpdateButtons(); }
     }
 
-    private string trainerReading = "Power: -- W\nCadence: -- rpm\nSpeed: -- km/h";
-    private string heartReading = "Heart rate: -- bpm";
+    private string trainerReading => runtime.latestTrainerData is { } data
+        ? $"Power: {data.PowerWatts:F0} W\nCadence: {data.CadenceRpm?.ToString("F0") ?? "--"} rpm\nSpeed: {data.SpeedKph?.ToString("F1") ?? "--"} km/h"
+        : "Power: -- W\nCadence: -- rpm\nSpeed: -- km/h";
+    private string heartReading => $"Heart rate: {runtime.latestHeartRate?.ToString() ?? "--"} bpm";
 
-    private void TrainerDataUpdated(object? sender, TrainerData data)
+    private string? lastDeviceStatus, lastSessionStatus;
+    private bool sessionWasActive;
+    private void RuntimeChanged()
     {
         if (destroyed) return;
-        RunOnUiThread(() =>
+        readings.Text = trainerReading + "\n" + heartReading;
+        if (lastDeviceStatus != runtime.DeviceStatus)
         {
-            if (destroyed) return;
-            trainerReading = $"Power: {data.PowerWatts:F0} W\nCadence: {data.CadenceRpm?.ToString("F0") ?? "--"} rpm\nSpeed: {data.SpeedKph?.ToString("F1") ?? "--"} km/h";
-            latestTrainerData = data;
-            readings.Text = trainerReading + "\n" + heartReading;
-            RefreshSessionDisplay();
-        });
+            lastDeviceStatus = runtime.DeviceStatus;
+            status.Text = runtime.DeviceStatus;
+        }
+        if (sessionStatus != null && lastSessionStatus != runtime.Status)
+        {
+            lastSessionStatus = runtime.Status;
+            sessionStatus.Text = runtime.Status;
+        }
+        bool active = sessionClock.IsActive || sessionStarting;
+        if (sessionWasActive && !active) RequestAutomaticDriveSync();
+        sessionWasActive = active;
+        RefreshSessionDisplay();
     }
 
-    private void HeartRateReceived(object? sender, int bpm)
+    private async Task DisconnectTrainerAsync()
     {
-        if (destroyed) return;
-        RunOnUiThread(() =>
-        {
-            if (destroyed) return;
-            heartReading = $"Heart rate: {bpm} bpm";
-            latestHeartRate = bpm;
-            readings.Text = trainerReading + "\n" + heartReading;
-            RefreshSessionDisplay();
-        });
+        if (sessionClock.IsActive || sessionStarting || sessionCommandPending || runtime.serviceStarting)
+        { status.Text = "Stop the session before disconnecting the trainer."; return; }
+        if (connectedTrainer != null) connectedTrainer.GattServerDisconnected -= runtime.TrainerDisconnected;
+        connectedTrainer = null;
+        runtime.latestTrainerData = null;
+        try { await trainer.DisconnectAsync(); status.Text = "Trainer disconnected."; }
+        catch (Exception ex) { status.Text = $"Disconnect failed: {ex.Message}"; }
+        readings.Text = trainerReading + "\n" + heartReading;
+    }
+
+    private async Task DisconnectHeartRateAsync()
+    {
+        if (connectedHeartRate != null) connectedHeartRate.GattServerDisconnected -= runtime.HeartRateDisconnected;
+        connectedHeartRate = null;
+        runtime.latestHeartRate = null;
+        try { await heartRate.DisconnectAsync(); status.Text = "Heart-rate monitor disconnected."; }
+        catch (Exception ex) { status.Text = $"Disconnect failed: {ex.Message}"; }
+        readings.Text = trainerReading + "\n" + heartReading;
     }
 
     private async Task PlaySoundAsync()
@@ -283,33 +310,14 @@ public partial class MainActivity : Activity
         finally { if (!destroyed) sound.Enabled = true; }
     }
 
-    protected override async void OnDestroy()
+    protected override void OnDestroy()
     {
         destroyed = true;
         lifetime.Cancel();
-        if (connectedTrainer != null) connectedTrainer.GattServerDisconnected -= TrainerDisconnected;
-        if (connectedHeartRate != null) connectedHeartRate.GattServerDisconnected -= HeartRateDisconnected;
-        trainer.DataUpdated -= TrainerDataUpdated;
-        trainer.ControlDiagnostic -= TrainerControlDiagnostic;
-        heartRate.HeartRateReceived -= HeartRateReceived;
+        runtime.Changed -= RuntimeChanged;
+        if (IsFinishing && !sessionClock.IsActive && !sessionStarting && !runtime.serviceStarting)
+            _ = runtime.DisconnectDevicesAsync();
+        lifetime.Dispose();
         base.OnDestroy();
-        try
-        {
-            if (sessionClock.IsActive || sessionStarting || recording != null)
-                await StopSessionAsync("App closed.");
-            await trainer.DisconnectAsync();
-            await heartRate.DisconnectAsync();
-        }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
-        finally { lifetime.Dispose(); }
-    }
-
-    protected override void OnPause()
-    {
-        if (sessionClock.IsRunning && !sessionCommandPending)
-            PauseOrResume();
-        else if ((sessionClock.IsActive && sessionCommandPending) || sessionStarting)
-            _ = StopSessionAsync("Session stopped because the app left the foreground.");
-        base.OnPause();
     }
 }

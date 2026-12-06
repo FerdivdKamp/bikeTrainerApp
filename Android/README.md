@@ -4,8 +4,12 @@ The UI technology decision is documented in
 [ADR 1: Retain the native Android UI](../docs/adr/0001-android-ui.md).
 
 This Android-only .NET application reuses the existing sensor and session code.
-It has Connect, Test, Create and Session pages. Keep the app open during a ride;
-background workouts are not supported, and leaving the app pauses the clock.
+It has Connect, Test, Create and Session pages. An active workout uses an Android
+foreground service and a partial wake lock so it can continue while you switch
+apps or lock the screen. Allow notifications to see the ongoing workout and tap
+it to return to the app. The wake lock and notification are released when the
+workout stops. Android or the user can still terminate the app; in that case a
+ride cannot automatically resume, but the CSV is flushed during the ride.
 
 Install the .NET 10 Android workload, Android SDK and Java dependencies, then
 build with `dotnet build .\Android\ErgTrainer.Android.csproj`. For a standalone
@@ -36,11 +40,12 @@ flushed approximately once per second. Saved ride filenames are listed on the
 Session page and can be exported to a document provider. Workouts and rides are
 kept in app-private storage: uninstalling the app or clearing its data removes
 them, so export copies you want to keep. Google Drive backup is optional, as
-described below. Session audio cues, simulation workouts and background operation
-are not implemented.
+described below. Session audio cues and simulation workouts are not implemented.
 
 BLE control, recording, export and the sound mix must be verified on the physical
-phone, trainer and heart-rate monitor. Begin with modest targets and check the
+phone, trainer and heart-rate monitor. During a workout, switch apps and lock the
+screen across a block transition; return to check elapsed time and resistance,
+then inspect the saved CSV for continuous telemetry. Begin with modest targets and check the
 actual resistance: an accepted command alone does not prove it changed.
 
 For USB debugging, enable Developer options and USB debugging on the phone,

@@ -91,7 +91,7 @@ public partial class MainActivity
         page.AddView(target);
         page.AddView(MakeButton("Set test target", async () =>
         {
-            if (sessionClock.IsActive || sessionStarting || sessionCommandPending)
+            if (sessionClock.IsActive || sessionStarting || sessionCommandPending || runtime.serviceStarting)
             { result.Text = "Stop the session before testing trainer control."; return; }
             if (connectedTrainer == null || trainer.ControlMethod != "Tacx FE-C over BLE")
             { result.Text = "Connect a trainer with Tacx FE-C over BLE control first."; return; }
@@ -192,7 +192,7 @@ public partial class MainActivity
         sessionTiming.SetTextColor(Color.Rgb(183, 213, 203));
         sessionMetrics = Label("", 16);
         sessionMetrics.SetTextColor(Color.Rgb(24, 54, 56));
-        sessionStatus = Label("Select or create a workout, then connect your trainer.");
+        sessionStatus = Label(runtime.Status);
         sessionProfile = new WorkoutProfileView(this, dark: true);
         startButton = MakeButton("Start session", async () => await StartSessionAsync());
         pauseButton = MakeButton("Pause / resume", PauseOrResume);
