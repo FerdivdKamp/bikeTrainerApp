@@ -37,7 +37,12 @@ or a rejected block command. It does not yet reconnect during a workout.
 
 Each ride saves a workout snapshot and records timestamped telemetry in a CSV,
 flushed approximately once per second. Saved ride filenames are listed on the
-Session page and can be exported to a document provider. Workouts and rides are
+Session page and can be exported to a document provider. Rides are also
+exportable as TCX using **Export saved ride for Garmin (TCX)**. Choose a
+saved ride and a destination, then select the exported file on
+[Garmin Connect's import page](https://connect.garmin.com/app/import-data).
+TCX distance is estimated from recorded speed and active elapsed time; calories
+are zero because the app does not record them. Workouts and rides are
 kept in app-private storage: uninstalling the app or clearing its data removes
 them, so export copies you want to keep. Google Drive backup is optional, as
 described below. Session audio cues and simulation workouts are not implemented.

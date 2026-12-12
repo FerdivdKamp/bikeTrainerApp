@@ -41,6 +41,7 @@ public partial class MainActivity : Activity
     {
         base.OnCreate(savedInstanceState);
         pendingExport = savedInstanceState?.GetString("pendingExport");
+        pendingTcxExport = savedInstanceState?.GetBoolean("pendingTcxExport") ?? false;
         Window?.AddFlags(WindowManagerFlags.KeepScreenOn);
         var root = new LinearLayout(this) { Orientation = global::Android.Widget.Orientation.Vertical };
         var navigation = new LinearLayout(this) { Orientation = global::Android.Widget.Orientation.Horizontal };
