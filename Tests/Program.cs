@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using ErgTrainer.Sessions;
 using ErgTrainer.Recorders;
 using Decode = Dynastream.Fit.Decode;
@@ -11,10 +12,32 @@ using EventMesg = Dynastream.Fit.EventMesg;
 using Event = Dynastream.Fit.Event;
 using MesgNum = Dynastream.Fit.MesgNum;
 using ErgTrainer.Sensors;
+using ErgTrainer.AndroidApp;
+using System.Text;
+using System.Xml.Linq;
 
 static void Check(bool condition, string message)
 {
     if (!condition) throw new Exception(message);
+}
+
+var rideCsv = "timestamp_utc,elapsed_seconds,block,power_w,cadence_rpm,speed_kph,heart_rate_bpm,event,workout_file\n" +
+    "2026-12-05T16:20:00Z,0,1,100,80,36,120,started,workout.json\n" +
+    "2026-12-05T16:20:10Z,10,1,110,81,36,121,paused,workout.json\n" +
+    "2026-12-05T16:21:10Z,10,1,,,,,resumed,workout.json\n" +
+    "2026-12-05T16:21:11Z,11,1,120,82,36,122,stopped,workout.json\n";
+using (var input = new MemoryStream(Encoding.UTF8.GetBytes(rideCsv)))
+using (var output = new MemoryStream())
+{
+    await RideTcxExporter.ExportAsync(input, output);
+    output.Position = 0;
+    var tcx = XDocument.Load(output);
+    XNamespace ns = "http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2";
+    XNamespace extension = "http://www.garmin.com/xmlschemas/ActivityExtension/v2";
+    Check((string?)tcx.Root?.Element(ns + "Activities")?.Element(ns + "Activity")?.Element(ns + "Lap")?.Element(ns + "TotalTimeSeconds") == "11", "TCX active time is incorrect.");
+    var trackpoints = tcx.Descendants(ns + "Trackpoint");
+    Check(tcx.Descendants(extension + "Watts").Count() == 3 && tcx.Descendants(ns + "HeartRateBpm").Count() == 3, "TCX missing values or power are incorrect.");
+    Check((string?)tcx.Descendants(ns + "Lap").First().Element(ns + "DistanceMeters") == "100", "TCX distance should not include paused time or missing speeds.");
 }
 
 Check(DurationExpression.TryParse("60 * 5", out int duration) && duration == 300,

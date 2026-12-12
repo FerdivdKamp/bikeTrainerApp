@@ -12,5 +12,6 @@
     <Compile Include="..\Sensors\FecSimulationPackets.cs" Link="FecSimulationPackets.cs" />
     <Compile Include="..\Recorders\ActivityRecorder.cs" Link="ActivityRecorder.cs" />
     <Compile Include="..\Recorders\FitActivityExporter.cs" Link="FitActivityExporter.cs" />
+    <Compile Include="..\Android\RideTcxExporter.cs" Link="RideTcxExporter.cs" />
   </ItemGroup>
 </Project>

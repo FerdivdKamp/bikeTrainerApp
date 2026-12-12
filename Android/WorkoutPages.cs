@@ -214,6 +214,7 @@ public partial class MainActivity
         page.AddView(MakeButton("Open saved workout", async () => await OpenWorkoutAsync()));
         page.AddView(MakeButton("Saved ride recordings", ShowRecordings));
         page.AddView(MakeButton("Export saved ride", ExportRide));
+        page.AddView(MakeButton("Export saved ride for Garmin (TCX)", ExportRideTcx));
         driveStatus = Label("Connect Google Drive to back up all saved rides and workouts to an ErgTrainer folder.");
         page.AddView(driveStatus);
         page.AddView(MakeButton("Connect Google Drive", ConnectDrive));
@@ -414,9 +415,16 @@ public partial class MainActivity
     }
 
     private string? pendingExport;
+    private bool pendingTcxExport;
     private const int ExportRequest = 42;
 
     private void ExportRide()
+        => SelectRideForExport(false);
+
+    private void ExportRideTcx()
+        => SelectRideForExport(true);
+
+    private void SelectRideForExport(bool tcx)
     {
         Directory.CreateDirectory(RecordingDirectory);
         var files = Directory.GetFiles(RecordingDirectory, "*.csv")
@@ -425,14 +433,19 @@ public partial class MainActivity
         var dialog = new AlertDialog.Builder(this);
         dialog.SetTitle("Export ride");
         dialog.SetItems(files.Select(f => Path.GetFileName(f) ?? f).ToArray(), (_, e) =>
-            ExportFile(files[e.Which], "text/csv", Path.GetFileName(files[e.Which])));
+        {
+            string path = files[e.Which];
+            ExportFile(path, tcx ? "application/vnd.garmin.tcx+xml" : "text/csv",
+                tcx ? Path.GetFileNameWithoutExtension(path) + ".tcx" : Path.GetFileName(path), tcx);
+        });
         dialog.SetNegativeButton("Cancel", (_, _) => { });
         dialog.Show();
     }
 
-    private void ExportFile(string path, string mime, string suggestedName)
+    private void ExportFile(string path, string mime, string suggestedName, bool tcx = false)
     {
         pendingExport = path;
+        pendingTcxExport = tcx;
         var intent = new Intent(Intent.ActionCreateDocument);
         intent.AddCategory(Intent.CategoryOpenable);
         intent.SetType(mime);
@@ -448,6 +461,7 @@ public partial class MainActivity
     protected override void OnSaveInstanceState(global::Android.OS.Bundle outState)
     {
         outState.PutString("pendingExport", pendingExport);
+        outState.PutBoolean("pendingTcxExport", pendingTcxExport);
         base.OnSaveInstanceState(outState);
     }
 
@@ -463,14 +477,17 @@ public partial class MainActivity
         }
         if (requestCode != ExportRequest) return;
         string? path = pendingExport;
+        bool tcx = pendingTcxExport;
         pendingExport = null;
+        pendingTcxExport = false;
         if (resultCode != Result.Ok || data?.Data == null || path == null) return;
         try
         {
             await using var input = File.OpenRead(path);
             await using var output = ContentResolver?.OpenOutputStream(data.Data)
                 ?? throw new IOException("The selected destination could not be opened.");
-            await input.CopyToAsync(output);
+            if (tcx) await RideTcxExporter.ExportAsync(input, output);
+            else await input.CopyToAsync(output);
             await output.FlushAsync();
             Toast.MakeText(this, "Export saved.", ToastLength.Long)?.Show();
         }
